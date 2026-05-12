@@ -1,0 +1,17 @@
+User-agent: *
+
+# VULNERABLE: robots.txt discloses sensitive paths (CWE-538)
+# Attackers can read this to enumerate hidden endpoints
+
+Disallow: /admin/
+Disallow: /admin/users.php
+Disallow: /admin/logs.php
+Disallow: /admin/comments.php
+Disallow: /backup/
+Disallow: /backup/backup.sql
+Disallow: /uploads/
+Disallow: /config.php
+Disallow: /.env
+Disallow: /phpinfo.php
+Disallow: /download.php
+Disallow: /ping.php

@@ -1,0 +1,53 @@
+version: "3.9"
+
+# ============================================================
+# HR Portal - Docker Compose
+# VULNERABLE: Intentionally insecure configuration
+# ============================================================
+
+services:
+
+  # ── Web (PHP 7.4 + Apache) ──────────────────────────────
+  web:
+    build: .
+    container_name: hrportal_web
+    ports:
+      - "8888:80"          # HR Portal accessible at http://localhost:8888
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=hruser
+      - DB_PASS=hrpass123
+      - DB_NAME=hrportal
+    volumes:
+      # Persist uploads outside container
+      - ./uploads:/var/www/html/uploads
+    restart: unless-stopped
+    # VULNERABLE: No resource limits, no read-only filesystem
+
+  # ── MySQL 8.0 ───────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: hrportal_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123          # VULNERABLE: Weak root password
+      MYSQL_DATABASE:      hrportal
+      MYSQL_USER:          hruser
+      MYSQL_PASSWORD:      hrpass123            # VULNERABLE: Weak DB password
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"                             # VULNERABLE: MySQL port exposed to host
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost",
+             "-u", "hruser", "-phrpass123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

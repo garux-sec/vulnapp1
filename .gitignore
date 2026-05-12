@@ -1,0 +1,10 @@
+# Docker volumes
+mysql_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploaded files (runtime)
+uploads/*
+!uploads/.gitkeep
