@@ -6,7 +6,6 @@
 // ============================================================
 
 session_start();
-if (!isset($_SESSION['user'])) { header('Location: /login.php'); exit; }
 require_once __DIR__ . '/config.php';
 
 set_time_limit(15); // ป้องกัน worker hang ระหว่าง scan

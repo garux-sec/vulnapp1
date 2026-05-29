@@ -1,10 +1,7 @@
 <?php
 // VULNERABLE: Session Fixation - no regeneration
 session_start();
-if (!isset($_SESSION['user'])) {
-    header('Location: /login.php');
-    exit;
-}
+
 require_once __DIR__ . '/config.php';
 
 $conn = db_connect();

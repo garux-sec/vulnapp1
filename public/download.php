@@ -7,7 +7,6 @@
 // ============================================================
 
 session_start();
-if (!isset($_SESSION['user'])) { header('Location: /login.php'); exit; }
 require_once __DIR__ . '/config.php';
 
 set_time_limit(10); // ป้องกัน hang จากไฟล์ที่อ่านไม่จบ

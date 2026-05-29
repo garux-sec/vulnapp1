@@ -40,33 +40,11 @@
         </button>
         <div class="collapse navbar-collapse" id="topNav">
             <ul class="navbar-nav ms-auto align-items-center gap-1">
-                <?php if (isset($_SESSION['user'])): ?>
-                <li class="nav-item">
-                    <span class="navbar-text text-white-50 small me-2">
-                        <i class="bi bi-shield-check text-warning"></i>
-                        <?= htmlspecialchars($_SESSION['role'] ?? 'employee') ?>
-                    </span>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i>
-                        <?= htmlspecialchars($_SESSION['user']) ?>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li><a class="dropdown-item" href="/profile.php?id=<?= $_SESSION['user_id'] ?? 1 ?>">
-                            <i class="bi bi-person me-2"></i>My Profile</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="/logout.php">
-                            <i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
-                    </ul>
-                </li>
-                <?php else: ?>
                 <li class="nav-item">
                     <a class="nav-link text-white" href="/login.php">
                         <i class="bi bi-box-arrow-in-right"></i> Login
                     </a>
                 </li>
-                <?php endif; ?>
             </ul>
         </div>
     </div>
@@ -75,8 +53,7 @@
 <!-- ===== Layout wrapper ===== -->
 <div class="d-flex">
 
-    <?php if (isset($_SESSION['user'])): ?>
-    <!-- Sidebar -->
+    <!-- Sidebar (always visible - no auth required) -->
     <div class="sidebar d-none d-md-flex flex-column p-3" style="width:220px;min-width:220px;">
         <p class="text-white-50 small text-uppercase fw-semibold mb-2 px-1">Menu</p>
         <nav class="nav flex-column gap-1">
@@ -85,7 +62,7 @@
             <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'search.php' ? 'active' : '' ?>"
                href="/search.php"><i class="bi bi-search"></i> Employee Search</a>
             <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'profile.php' ? 'active' : '' ?>"
-               href="/profile.php?id=<?= $_SESSION['user_id'] ?? 1 ?>"><i class="bi bi-person-badge"></i> My Profile</a>
+               href="/profile.php?id=1"><i class="bi bi-person-badge"></i> My Profile</a>
             <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'upload.php' ? 'active' : '' ?>"
                href="/upload.php"><i class="bi bi-cloud-upload"></i> Upload Files</a>
             <a class="nav-link <?= basename($_SERVER['PHP_SELF']) === 'download.php' ? 'active' : '' ?>"
@@ -100,7 +77,6 @@
             <a class="nav-link" href="/admin/comments.php"><i class="bi bi-chat-dots"></i> Comments</a>
         </nav>
     </div>
-    <?php endif; ?>
 
     <!-- Main content area -->
     <main class="flex-grow-1 p-4" style="min-height:calc(100vh - 56px);">
