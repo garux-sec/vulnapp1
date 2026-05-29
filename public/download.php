@@ -10,9 +10,14 @@ session_start();
 if (!isset($_SESSION['user'])) { header('Location: /login.php'); exit; }
 require_once __DIR__ . '/config.php';
 
+set_time_limit(10); // ป้องกัน hang จากไฟล์ที่อ่านไม่จบ
+
 $file    = $_GET['file'] ?? '';
 $content = null;
 $error   = '';
+
+// ขนาดสูงสุดที่แสดงใน viewer (2 MB) — path traversal ยังใช้ได้ปกติ
+define('MAX_VIEW_BYTES', 2 * 1024 * 1024);
 
 if ($file !== '') {
     // VULNERABLE: Path Traversal - no sanitisation of $file
@@ -27,15 +32,29 @@ if ($file !== '') {
         if (file_exists($full_path)) {
             header('Content-Type: application/octet-stream');
             header('Content-Disposition: attachment; filename="' . basename($file) . '"');
-            readfile($full_path);
+            // ส่ง stream แทน readfile เพื่อไม่โหลดทั้งไฟล์เข้า RAM
+            $fh = fopen($full_path, 'rb');
+            if ($fh) {
+                while (!feof($fh)) { echo fread($fh, 8192); }
+                fclose($fh);
+            }
             exit;
         }
     }
 
-    // VULNERABLE: file_get_contents reads ANY file on the server
-    $content = @file_get_contents($full_path); // VULNERABLE: Path Traversal
-    if ($content === false) {
-        $error = "Cannot read file: <code>" . htmlspecialchars($full_path) . "</code>";
+    // ตรวจขนาดก่อน อ่านเพื่อป้องกัน OOM จาก /dev/zero, /dev/urandom, ฯลฯ
+    // Path traversal ยังทำงานได้ — แค่ virtual file ขนาดไม่จำกัดถูก block
+    $fsize = @filesize($full_path);
+    if ($fsize !== false && $fsize > MAX_VIEW_BYTES) {
+        $error = "File too large to display in viewer ("
+               . number_format($fsize) . " bytes). "
+               . "<a href='/download.php?file=" . urlencode($file) . "&raw=1'>Download raw</a> แทน";
+    } else {
+        // VULNERABLE: file_get_contents reads ANY file on the server (path traversal)
+        $content = @file_get_contents($full_path); // VULNERABLE: Path Traversal
+        if ($content === false) {
+            $error = "Cannot read file: <code>" . htmlspecialchars($full_path) . "</code>";
+        }
     }
 
     log_action($_SESSION['user'], "Downloaded file: $file");

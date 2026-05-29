@@ -14,6 +14,8 @@ session_start();
 
 require_once __DIR__ . '/../config.php';
 
+set_time_limit(15); // ป้องกัน eval() payload hang ระหว่าง scan
+
 $conn = db_connect();
 $report_output = '';
 $report_name   = $_POST['report_name'] ?? '';

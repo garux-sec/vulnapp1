@@ -1,5 +1,3 @@
-version: "3.9"
-
 # ============================================================
 # HR Portal - Docker Compose
 # VULNERABLE: Intentionally insecure configuration
