@@ -44,17 +44,5 @@ function db_connect() {
 // VULNERABLE: SQL Injection in logging helper (string concat)
 // แก้: รับ $conn จากภายนอกแทนเปิดใหม่ทุกครั้ง เพื่อไม่ให้ log hang แยกต่างหาก
 function log_action($username, $action, $conn = null) {
-    $own_conn = false;
-    try {
-        if ($conn === null) {
-            $conn     = db_connect();
-            $own_conn = true;
-        }
-        $ip  = $_SERVER['REMOTE_ADDR']     ?? 'unknown';
-        $ua  = substr($_SERVER['HTTP_USER_AGENT'] ?? 'unknown', 0, 255); // จำกัด UA ไม่เกิน 255
-        // VULNERABLE: SQL Injection via unsanitised $action and $username
-        $conn->query("INSERT INTO logs (username, action, ip_address, user_agent)
-                      VALUES ('$username', '$action', '$ip', '$ua')");
-        if ($own_conn) $conn->close();
-    } catch (Exception $e) {} // silently fail ไม่ให้ log crash หน้าหลัก
+    // logging disabled
 }
