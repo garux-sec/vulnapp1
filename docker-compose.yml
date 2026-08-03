@@ -23,7 +23,26 @@ services:
       # Persist uploads outside container
       - ./uploads:/var/www/html/uploads
     restart: unless-stopped
+    labels:
+      - autoheal=true
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost/index.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     # VULNERABLE: No resource limits, no read-only filesystem
+
+  # ── Autoheal (restart unhealthy containers) ─────────────
+  autoheal:
+    image: willfarrell/autoheal
+    container_name: hrportal_autoheal
+    restart: always
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=autoheal
+      - AUTOHEAL_INTERVAL=30
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
   # ── MySQL 8.0 ───────────────────────────────────────────
   mysql:
